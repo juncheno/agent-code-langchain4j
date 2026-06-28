@@ -28,4 +28,12 @@ public class AgentsConfig {
                 .build();
     }
 
+    @Bean
+    public MainAgent mainAgent(CloneRepoAgent cloneRepoAgent, InspectCodeAgent inspectCodeAgent) {
+        return AgenticServices
+                .sequenceBuilder(MainAgent.class)
+                .subAgents(cloneRepoAgent, inspectCodeAgent)
+                .build();
+    }
+
 }
