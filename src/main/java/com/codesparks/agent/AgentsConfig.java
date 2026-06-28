@@ -33,6 +33,7 @@ public class AgentsConfig {
         return AgenticServices
                 .sequenceBuilder(MainAgent.class)
                 .subAgents(cloneRepoAgent, inspectCodeAgent)
+                .outputKey("answer")
                 .build();
     }
 
