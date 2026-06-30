@@ -1,7 +1,6 @@
 package com.codesparks.agent;
 
 import dev.langchain4j.agentic.AgenticServices;
-import dev.langchain4j.agentic.UntypedAgent;
 import dev.langchain4j.mcp.McpToolProvider;
 import dev.langchain4j.model.chat.ChatModel;
 import org.springframework.context.annotation.Bean;
@@ -18,21 +17,10 @@ public class AgentsConfig {
     }
 
     @Bean
-    public InspectCodeAgent inspectCodeAgent() {
-        return AgenticServices
-                .agentBuilder(InspectCodeAgent.class)
-                .chatModel(chatModel)
-                .toolProvider(mcpToolProvider)
-                .maxToolCallingRoundTrips(10)
-                .outputKey("answer")
-                .build();
-    }
-
-    @Bean
-    public MainAgent mainAgent(CloneRepoAgent cloneRepoAgent, InspectCodeAgent inspectCodeAgent) {
+    public MainAgent mainAgent(CloneRepoAgent cloneRepoAgent) {
         return AgenticServices
                 .sequenceBuilder(MainAgent.class)
-                .subAgents(cloneRepoAgent, inspectCodeAgent)
+                .subAgents(cloneRepoAgent)
                 .outputKey("answer")
                 .build();
     }

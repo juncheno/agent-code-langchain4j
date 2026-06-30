@@ -13,11 +13,4 @@ public class CodesparksApplication {
 		SpringApplication.run(CodesparksApplication.class, args);
 	}
 
-	@Bean
-	CommandLineRunner logMcpTools(McpClient mcpClient) {
-		return args -> {
-			System.out.println("Available mcp tools: ");
-			mcpClient.listTools().forEach(tool -> System.out.println(tool.name() + " - " + tool.description()));
-		};
-	}
 }
