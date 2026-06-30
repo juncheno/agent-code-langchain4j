@@ -24,9 +24,9 @@ public class AnalyzeController {
                 ? request.numberOfQuestions()
                 : DEFAULT_NUMBER_OF_QUESTIONS;
 
-        return mainAgent.analyzeRepo(request.repositoryUrl(), numberOfQuestions);
+        return mainAgent.analyzeRepo(request.repositoryUrl(), numberOfQuestions, request.numberOfQuestionsPerCategory());
     }
 
-    public record AnalyzeRequest(String repositoryUrl, Integer numberOfQuestions) {}
+    public record AnalyzeRequest(String repositoryUrl, Integer numberOfQuestions, Integer numberOfQuestionsPerCategory) {}
 
 }

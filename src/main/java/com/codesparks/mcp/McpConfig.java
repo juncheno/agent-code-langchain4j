@@ -22,7 +22,7 @@ public class McpConfig {
                         System.getProperty("user.dir") + "/cloned_repositories"
                         )
                 )
-                .logEvents(true)
+                .logEvents(false)
                 .build();
 
         return DefaultMcpClient.builder()
