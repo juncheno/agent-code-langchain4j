@@ -8,18 +8,24 @@ import dev.langchain4j.mcp.client.transport.stdio.StdioMcpTransport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @Configuration
 public class McpConfig {
 
     @Bean
-    McpClient mcpClient() {
+    McpClient mcpClient() throws IOException {
+        Path baseDir = Path.of(System.getProperty("user.dir"), "cloned_repositories");
+        Files.createDirectories(baseDir);
+
         McpTransport transport = StdioMcpTransport.builder()
                 .command(List.of(
                         "npx", "-y",
                         "@modelcontextprotocol/server-filesystem",
-                        System.getProperty("user.dir") + "/cloned_repositories"
+                        baseDir.toString()
                         )
                 )
                 .logEvents(true)
