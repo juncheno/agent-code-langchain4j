@@ -1,5 +1,6 @@
 package com.codesparks.git;
 
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.springframework.stereotype.Service;
@@ -7,10 +8,12 @@ import org.springframework.util.FileSystemUtils;
 
 import java.io.File;
 
+@Slf4j
 @Service
 public class GitService {
 
     private static final String BASE_DIRECTORY = "cloned_repositories";
+    private static final int MAX_CLONE_ATTEMPTS = 3;
 
     /**
      * Clones the given repository into {@code cloned_repositories}.
@@ -20,14 +23,33 @@ public class GitService {
      */
     public String cloneRepository(String repositoryUrl) {
         File targetDirectory = new File(BASE_DIRECTORY);
+        GitAPIException lastFailure = null;
 
-        try (Git git = Git.cloneRepository()
-                .setURI(repositoryUrl)
-                .setDirectory(targetDirectory)
-                .call()) {
-            return targetDirectory.getAbsolutePath();
-        } catch (GitAPIException e) {
-            throw new IllegalStateException("Failed to clone repository: " + repositoryUrl, e);
+        for (int attempt = 1; attempt <= MAX_CLONE_ATTEMPTS; attempt++) {
+            try (Git git = Git.cloneRepository()
+                    .setURI(repositoryUrl)
+                    .setDirectory(targetDirectory)
+                    .call()) {
+                return targetDirectory.getAbsolutePath();
+            } catch (GitAPIException e) {
+                lastFailure = e;
+                log.warn("Clone attempt {}/{} failed for {}: {}",
+                        attempt, MAX_CLONE_ATTEMPTS, repositoryUrl, e.getMessage());
+                cleanup();
+                if (attempt < MAX_CLONE_ATTEMPTS) {
+                    sleepBeforeRetry(attempt);
+                }
+            }
+        }
+
+        throw new IllegalStateException("Failed to clone repository: " + repositoryUrl, lastFailure);
+    }
+
+    private void sleepBeforeRetry(int attempt) {
+        try {
+            Thread.sleep(1000L * attempt);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
         }
     }
 
